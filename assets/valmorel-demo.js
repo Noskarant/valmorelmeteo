@@ -119,7 +119,7 @@ root.innerHTML=[
  '<div class="vd-lifts-grid">',
  LIFTS.map((lift,i)=>'<div class="vd-lift" id="vdLift-'+i+'"><span class="vd-lift-name">'+lift.name+'</span><strong id="vdLiftValue-'+i+'">—</strong></div>').join(''),
  '</div></section>',
- '<footer class="vd-footer"><span id="vdSource">≈ estimation · Prévisions Open-Meteo</span>',
+ '<footer class="vd-footer"><span id="vdSource">Estimations · Open-Meteo</span>',
  '<span>Démo non officielle</span></footer>'
 ].join('');
 document.body.append(root);
@@ -165,10 +165,10 @@ async function loadProfile(rev,signal){
  try{
   const result=await fetchMountainProfile(signal);
   if(rev!==revision)return;
-  put('vdLpn',result.lpn===null?'—':'≈ '+unit(result.lpn,'m'));
-  put('vdZero',result.iso0===null?'—':'≈ '+unit(result.iso0,'m'));
+  put('vdLpn',result.lpn===null?'—':unit(result.lpn,'m'));
+  put('vdZero',result.iso0===null?'—':unit(result.iso0,'m'));
   const range=result.tomorrowRange;
-  put('vdLpnTomorrow',range?(range[0]===range[1]?'≈ '+unit(range[0],'m'):fmt(range[0])+'–'+unit(range[1],'m')):'—');
+  put('vdLpnTomorrow',range?(range[0]===range[1]?unit(range[0],'m'):fmt(range[0])+'–'+unit(range[1],'m')):'—');
  }catch(e){
   if(rev!==revision||e.name==='AbortError')return;
   put('vdLpn','—');put('vdZero','—');put('vdLpnTomorrow','—');
@@ -268,13 +268,13 @@ function render(s,r){
  const k=s.id,yes=Boolean(r);
  put('vdTemp-'+k,yes?tempUnit(r.temperature):'—');
  put('vdFeels-'+k,yes?tempUnit(r.feels):'—');
- put('vdSnow-'+k,yes&&r.snow!==null?(!r.reported?'≈ ':'')+unit(r.snow,'cm'):'—');
+ put('vdSnow-'+k,yes&&r.snow!==null?unit(r.snow,'cm'):'—');
  put('vdSnowSource-'+k,yes&&r.reported?r.snowSource.replace('Mesure MF','Relevé MF'):'');
  $('vdSnow-'+k).title=yes?r.snowSource:'Donnée indisponible';
  put('vdWind-'+k,yes?unit(r.wind,'km/h'):'—');
  put('vdGust-'+k,yes?unit(r.gust,'km/h'):'—');
  put('vdDir-'+k,yes?windName(r.direction):'—');
- put('vdPrecip-'+k,yes&&r.fresh24!==null?'≈ '+unit(r.fresh24,'cm',r.fresh24>0&&r.fresh24<1?1:0):'—');
+ put('vdPrecip-'+k,yes&&r.fresh24!==null?unit(r.fresh24,'cm',r.fresh24>0&&r.fresh24<1?1:0):'—');
  put('vdLastSnow-'+k,yes&&r.latestSnow?'Dernière neige estimée : '+r.latestSnow.slice(8,10)+'/'+r.latestSnow.slice(5,7):'');
  put('vdWeather-'+k,yes?weatherLabel(r.weather):'—');
  $('vdNowIcon-'+k).innerHTML=weatherSvg(yes?r.weather:null);
@@ -322,7 +322,7 @@ async function loadWeather(){
   }
  });
  const count=settled.filter(item=>item.status==='fulfilled').length;
- put('vdSource','≈ estimation · Prévisions Open-Meteo · BERA Météo-France');
+ put('vdSource','Estimations · Open-Meteo · BERA Météo-France');
  void enrichSnow(settled,rev);
  void enrichObservation(rev);
 }
@@ -346,7 +346,7 @@ async function enrichSnow(settled,rev){
     r.snow=Math.round(depth*10)/10;r.snowSource='Estimation SnowFusion';r.fusion=true;render(s,r);
    }
   });
-  put('vdSource','≈ estimation · Prévisions Open-Meteo · BERA Météo-France');
+  put('vdSource','Estimations · Open-Meteo · BERA Météo-France');
  }catch(err){console.warn('Neige SnowFusion indisponible',err);}
 }
 function normalize(s){
