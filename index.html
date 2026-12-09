@@ -32,6 +32,17 @@
  #valmorelDemo .vd-news-viewport{overflow-x:auto;mask-image:none}
  #valmorelDemo .vd-news-group[aria-hidden="true"]{display:none}
 }
+
+/* Logo plus présent, sans empiéter sur les actualités. */
+@media(min-width:901px){
+ #valmorelDemo .vd-top{padding:1px 21px}
+ #valmorelDemo .vd-logo{width:clamp(195px,17vw,270px);height:100%;max-height:none;overflow:hidden}
+ #valmorelDemo .vd-logo img{transform:scale(1.18);transform-origin:center;object-fit:contain}
+}
+@media(max-width:900px){
+ #valmorelDemo .vd-logo{width:150px;height:60px;max-height:none}
+ #valmorelDemo .vd-logo img{transform:scale(1.12)}
+}
 </style>
 </head>
 <body>
