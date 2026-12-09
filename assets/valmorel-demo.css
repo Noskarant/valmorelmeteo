@@ -368,3 +368,27 @@
  #valmorelDemo .vd-avalanche-main strong{font-size:clamp(23px,5vw,42px)}
  #valmorelDemo #vdAvalancheLabel{font-size:clamp(11px,2.7vw,20px)}
 }
+
+/* Actualités : défilement continu dans l’espace entre logo et horloge. */
+#valmorelDemo .vd-top{gap:clamp(10px,1.4vw,24px)}
+#valmorelDemo .vd-clock{flex:none}
+#valmorelDemo .vd-news{display:flex;align-items:center;gap:12px;flex:1;min-width:0;align-self:stretch;color:#242424;text-decoration:none}
+#valmorelDemo .vd-news-label{flex:none;color:#c31329;font-size:clamp(12px,1vw,16px);font-weight:900;letter-spacing:.02em;border-right:2px solid #d5dadd;padding-right:12px}
+#valmorelDemo .vd-news-viewport{flex:1;min-width:0;overflow:hidden;position:relative;mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+#valmorelDemo .vd-news-track{display:flex;width:max-content;align-items:center;animation:vd-news-scroll var(--news-duration,35s) linear infinite;will-change:transform}
+#valmorelDemo .vd-news-group{display:flex;align-items:center;flex:none;white-space:nowrap;font-size:clamp(16px,1.65vw,27px);font-weight:750;line-height:1.2}
+#valmorelDemo .vd-news-group>span{display:inline-flex;align-items:center;gap:25px;padding-right:25px}
+#valmorelDemo .vd-news-group>span::after{content:"";width:7px;height:7px;border-radius:50%;background:#c31329;flex:none}
+#valmorelDemo .vd-news:hover .vd-news-track,#valmorelDemo .vd-news:focus-within .vd-news-track{animation-play-state:paused}
+@keyframes vd-news-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:900px){
+ #valmorelDemo .vd-top{flex-wrap:wrap;gap:8px 12px;padding:8px 12px}
+ #valmorelDemo .vd-news{order:3;flex:1 0 100%;min-height:34px;gap:8px;border-top:1px solid #d5dadd;padding-top:5px}
+ #valmorelDemo .vd-news-label{font-size:11px;padding-right:8px}
+ #valmorelDemo .vd-news-group{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ #valmorelDemo .vd-news-track{animation:none;will-change:auto}
+ #valmorelDemo .vd-news-viewport{overflow-x:auto;mask-image:none}
+ #valmorelDemo .vd-news-group[aria-hidden="true"]{display:none}
+}
