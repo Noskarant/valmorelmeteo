@@ -6,11 +6,36 @@
 <meta name="description" content="Prototype indépendant d'écran météo et enneigement pour Valmorel.">
 <meta name="robots" content="noindex,nofollow">
 <title>Valmorel — Météo & enneigement</title>
-<link rel="stylesheet" href="./assets/valmorel-demo.css?v=12">
+<link rel="stylesheet" href="./assets/valmorel-demo.css?v=13">
 <style>html,body{margin:0;width:100%;height:100%;background:#ebedef;font-family:Arial,Helvetica,sans-serif}</style>
+<style id="valmorel-news-critical">
+/* Critical styles inline: the header stays usable even with a cached stylesheet. */
+#valmorelDemo .vd-top{display:flex;align-items:center;gap:clamp(10px,1.4vw,24px);min-width:0;overflow:hidden}
+#valmorelDemo .vd-logo,#valmorelDemo .vd-clock{flex-shrink:0}
+#valmorelDemo .vd-news{display:flex;align-items:center;flex:1 1 0;min-width:0;max-width:100%;overflow:hidden;gap:12px;align-self:stretch;color:#242424;text-decoration:none}
+#valmorelDemo .vd-news-label{flex:none;color:#c31329;font-size:clamp(12px,1vw,16px);font-weight:900;white-space:nowrap;border-right:2px solid #d5dadd;padding-right:12px}
+#valmorelDemo .vd-news-viewport{display:block;flex:1 1 0;min-width:0;overflow:hidden;position:relative;white-space:nowrap}
+#valmorelDemo .vd-news-track{display:flex;align-items:center;width:max-content;white-space:nowrap;animation:vd-news-inline-scroll var(--news-duration,35s) linear infinite}
+#valmorelDemo .vd-news-group{display:flex;align-items:center;flex:none;white-space:nowrap;font-size:clamp(16px,1.65vw,27px);font-weight:750;line-height:1.2}
+#valmorelDemo .vd-news-group>span{display:inline-flex;align-items:center;gap:25px;padding-right:25px}
+#valmorelDemo .vd-news-group>span::after{content:"";width:7px;height:7px;border-radius:50%;background:#c31329;flex:none}
+#valmorelDemo .vd-news:hover .vd-news-track,#valmorelDemo .vd-news:focus-within .vd-news-track{animation-play-state:paused}
+@keyframes vd-news-inline-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:900px){
+ #valmorelDemo .vd-top{flex-wrap:wrap;gap:8px 12px;padding:8px 12px}
+ #valmorelDemo .vd-news{order:3;flex:1 0 100%;min-height:34px;gap:8px;border-top:1px solid #d5dadd;padding-top:5px}
+ #valmorelDemo .vd-news-label{font-size:11px;padding-right:8px}
+ #valmorelDemo .vd-news-group{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ #valmorelDemo .vd-news-track{animation:none}
+ #valmorelDemo .vd-news-viewport{overflow-x:auto;mask-image:none}
+ #valmorelDemo .vd-news-group[aria-hidden="true"]{display:none}
+}
+</style>
 </head>
 <body>
 <noscript>Activez JavaScript pour consulter les données météo.</noscript>
-<script type="module" src="./assets/valmorel-demo.js?v=12"></script>
+<script type="module" src="./assets/valmorel-demo.js?v=13"></script>
 </body>
 </html>
