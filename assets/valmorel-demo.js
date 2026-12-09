@@ -5,6 +5,12 @@ const SECTORS=[
  {id:'planchamp',name:'PLANCHAMP',altitude:1920,lat:45.449344,lon:6.424188},
  {id:'mottet',name:'COL DU MOTTET',altitude:2400,lat:45.446,lon:6.456}
 ];
+const LIFTS=[
+ {name:'TC Planchamp',aliases:['TC Planchamp','Planchamp']},
+ {name:'TS Biollène',aliases:['TS Biollène','Biollène']},
+ {name:'TS Roset',aliases:['TS Roset','Roset']},
+ {name:'TS Madeleine',aliases:['TS Madeleine','Madeleine']}
+];
 const LOGO_URL='https://skipass.valmorel.com/media/image/valmorelb2c/cms/media/Logoth%C3%A8que/logo-valmorel-signature-moyen-format.png';
 const $=id=>document.getElementById(id);
 const n=x=>x===undefined||x===null||x===''||!Number.isFinite(Number(x))?null:Number(x);
@@ -102,16 +108,17 @@ root.innerHTML=[
  '</header>',
  '<section class="vd-summary" aria-label="Limite pluie-neige, isotherme et risque d’avalanche">',
  '',
- '<a class="vd-avalanche" id="vdAvalancheCard" data-risk="unknown" href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche" target="_blank" rel="noopener" aria-label="Risque d’avalanche du massif de la Vanoise : bulletin Météo-France"><span class="vd-summary-label">RISQUE AVALANCHE MAX</span><div class="vd-avalanche-main"><strong id="vdAvalanche">—</strong><span id="vdAvalancheLabel">Bulletin ↗</span></div></a>',
+ '<a class="vd-avalanche" id="vdAvalancheCard" data-risk="unknown" href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche" target="_blank" rel="noopener" aria-label="Risque d’avalanche du massif de la Vanoise : bulletin Météo-France"><span class="vd-summary-label">RISQUE AVALANCHE</span><div class="vd-avalanche-main"><strong id="vdAvalanche">—</strong><span id="vdAvalancheLabel">Bulletin ↗</span></div></a>',
  '<div class="vd-summary-item"><span class="vd-summary-label">LIMITE PLUIE-NEIGE</span><strong id="vdLpn">—</strong></div>',
  '<div class="vd-summary-item"><span class="vd-summary-label">ISOTHERME 0 °C</span><strong id="vdZero">—</strong></div>',
  '<div class="vd-summary-item"><span class="vd-summary-label">LPN DEMAIN</span><strong id="vdLpnTomorrow">—</strong></div>',
  '</section>',
  '<main class="vd-main">',SECTORS.map(sectorHTML).join(''),'</main>',
- '<section class="vd-domain" aria-label="Informations du domaine et actualisation météo">',
- '<a class="vd-domain-cell" href="https://www.valmorel.com/pistes-et-remontees-mecaniques/" target="_blank" rel="noopener"><span class="vd-key">DOMAINE SKIABLE</span><strong id="vdDomain">—</strong><small id="vdDomainNote"></small></a>',
- '<div class="vd-domain-cell vd-update"><span class="vd-key">MISE À JOUR MÉTÉO</span><strong id="vdUpdated">—</strong><small>Open-Meteo</small></div>',
- '</section>',
+ '<section class="vd-lifts" aria-label="Temps d’attente remontées mécaniques">',
+ '<div class="vd-lifts-title"><strong>ATTENTE AUX REMONTÉES</strong><span id="vdLiftsStatus" aria-live="polite"></span></div>',
+ '<div class="vd-lifts-grid">',
+ LIFTS.map((lift,i)=>'<div class="vd-lift" id="vdLift-'+i+'"><span class="vd-lift-name">'+lift.name+'</span><strong id="vdLiftValue-'+i+'">—</strong></div>').join(''),
+ '</div></section>',
  '<footer class="vd-footer"><span id="vdSource">≈ estimation · Prévisions Open-Meteo</span>',
  '<span>Démo non officielle</span></footer>'
 ].join('');
@@ -121,19 +128,8 @@ $('vdLogo').onerror=()=>{
  root.querySelector('.vd-logo-fallback').style.display='block';
 };
 let active=true,revision=0,controller=null,lastWeatherAt=0,records=new Map();
-const SEASON={start:'2026-12-18',end:'2027-04-10'};
-// Date annoncée par le domaine, pas un état des remontées en temps réel.
-function updateDomain(){
- const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
- if(day<SEASON.start&&day>='2026-11-01'){
-  put('vdDomain','Ouverture le 18 déc.');put('vdDomainNote','Saison 2026–2027 · date annoncée');
- }else{
-  put('vdDomain','Pistes & remontées ↗');put('vdDomainNote','État en direct sur le site officiel');
- }
- // Bulletin daté de la Vanoise (Météo-France, reproduit par bulletin-avalanche.fr).
- updateAvalanche();
 
-}
+// Date annoncée par le domaine, pas un état des remontées en temps réel.
 // Ne jamais déduire un indice d’avalanche de la météo ou des hauteurs de neige.
 const RISK_LABELS={1:'FAIBLE',2:'LIMITÉ',3:'MARQUÉ',4:'FORT',5:'TRÈS FORT'};
 const AVALANCHE_BULLETIN={
@@ -163,7 +159,7 @@ function updateAvalanche(){
 }
 function put(id,value){$(id).textContent=value}
 function tick(){
- put('vdClock',clock());put('vdDate',date());updateDomain();
+ put('vdClock',clock());put('vdDate',date());updateAvalanche();
 }
 async function loadProfile(rev,signal){
  try{
@@ -326,7 +322,6 @@ async function loadWeather(){
   }
  });
  const count=settled.filter(item=>item.status==='fulfilled').length;
- put('vdUpdated',count?clock()+(count<3?' · '+count+'/3':''):'—');
  put('vdSource','≈ estimation · Prévisions Open-Meteo · BERA Météo-France');
  void enrichSnow(settled,rev);
  void enrichObservation(rev);
@@ -356,6 +351,39 @@ async function enrichSnow(settled,rev){
 }
 function normalize(s){
  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+}
+function clearLifts(message){
+ LIFTS.forEach((lift,i)=>{put('vdLiftValue-'+i,'—');$('vdLift-'+i).classList.remove('available');});
+ put('vdLiftsStatus',message==='Flux officiel non connecté'?'':message);
+}
+function setLifts(data){
+ const updated=Date.parse(data?.updated_at||'');
+ if(!Number.isFinite(updated)||updated>Date.now()+60000||Date.now()-updated>900000)throw new Error('Remontées : données périmées');
+ if(!Array.isArray(data.lifts))throw new Error('Remontées : format invalide');
+ clearLifts('Dernière mise à jour '+new Date(updated).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
+ let count=0;
+ for(const entry of data.lifts){
+  const i=LIFTS.findIndex(lift=>lift.aliases.some(name=>normalize(name)===normalize(entry?.name)));
+  const wait=n(entry?.wait_minutes);
+  if(i<0||wait===null||wait<0||wait>120)continue;
+  put('vdLiftValue-'+i,Math.round(wait)+' min');$('vdLift-'+i).classList.add('available');count++;
+ }
+ if(!count)clearLifts('Aucun temps disponible');
+}
+async function loadLifts(){
+ // Aucun temps d’attente fictif : seul un endpoint officiel autorisé est accepté.
+ const endpoint=window.VALMOREL_LIFTS_ENDPOINT;
+ if(!endpoint){clearLifts('Flux officiel non connecté');return;}
+ try{
+  const url=new URL(endpoint,location.href);
+  if(url.protocol!=='https:')throw new Error('HTTPS requis');
+  const res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  if(active)setLifts(await res.json());
+ }catch(err){
+  if(active)clearLifts('Temps d’attente indisponibles');
+  console.warn('Remontées non disponibles',err);
+ }
 }
 // Pistes : intégration future d'un flux autorisé du service des pistes.
 // Format : {updated_at, conditions:[{sector:'station'|'planchamp'|'mottet', quality:'damee'|'poudreuse'|...}]}
@@ -389,6 +417,7 @@ async function loadPisteConditions(){
  }
 }
 tick();
-void loadWeather();void loadPisteConditions();
+void loadWeather();void loadLifts();void loadPisteConditions();
 setInterval(()=>{if(active){tick();if(Date.now()-lastWeatherAt>10*60000)void loadWeather();}},30000);
+setInterval(()=>{if(active)void loadLifts();},120000);
 setInterval(()=>{if(active)void loadPisteConditions();},15*60000);
