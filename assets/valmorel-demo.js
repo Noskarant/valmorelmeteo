@@ -82,7 +82,7 @@ function sectorHTML(s){
   '<div class="vd-feels"><span class="vd-key">RESSENTI</span><strong id="vdFeels-'+k+'">—</strong></div></div>',
   '<div class="vd-snow-row"><div><span class="vd-key">❄ NEIGE AU SOL</span><small class="vd-snow-source" id="vdSnowSource-'+k+'"></small><span class="vd-snow-quality" id="vdPiste-'+k+'"></span><small class="vd-snow-source" id="vdLastSnow-'+k+'"></small></div><strong id="vdSnow-'+k+'">—</strong></div>',
   '<div class="vd-now"><span class="vd-key">MAINTENANT</span><span class="vd-weather-icon" id="vdNowIcon-'+k+'"></span><strong id="vdWeather-'+k+'">—</strong></div>',
-  '<div class="vd-weather">'+['Today','Tomorrow'].map((day,i)=>'<div class="vd-forecast"><span class="vd-key">'+(i?'DEMAIN':'AUJOURD’HUI')+'</span><div class="vd-forecast-line"><span class="vd-weather-icon" id="vd'+day+'Icon-'+k+'"></span><strong id="vd'+day+'-'+k+'">—</strong></div><strong class="vd-fresh" id="vd'+day+'Snow-'+k+'">—</strong><small class="vd-snow-window" id="vd'+day+'Window-'+k+'">—</small></div>').join('')+'</div>',
+  '<div class="vd-weather">'+['Today','Tomorrow'].map((day,i)=>'<div class="vd-forecast"><span class="vd-key">'+(i?'DEMAIN':'AUJOURD’HUI')+'</span><div class="vd-forecast-line"><span class="vd-weather-icon" id="vd'+day+'Icon-'+k+'"></span><strong id="vd'+day+'-'+k+'">—</strong></div><strong class="vd-fresh" id="vd'+day+'Snow-'+k+'">—</strong></div>').join('')+'</div>',
   '<div class="vd-wind"><div><span class="vd-key">VENT</span><strong id="vdWind-'+k+'">—</strong></div>',
   '<div><span class="vd-key">RAFALES</span><strong id="vdGust-'+k+'">—</strong></div></div>',
   '<div class="vd-bottom"><div class="vd-direction"><div class="vd-compass" aria-hidden="true"><div class="vd-needle" id="vdCompass-'+k+'"></div></div>',
@@ -287,7 +287,6 @@ function render(s,r){
   put('vd'+day+'-'+k,d?(snowy?'NEIGE':d.rain>=0.2?'PLUIE':weatherLabel(d.code)):'—');
   $('vd'+day+'Icon-'+k).innerHTML=weatherSvg(d?(snowy?73:d.rain>=0.2?61:d.code):null);
   put('vd'+day+'Snow-'+k,d?.total!=null?unit(d.total,'cm',d.total>0&&d.total<1?1:0):'—');
-  put('vd'+day+'Window-'+k,d?.window||'—');
  });
  put('vdState-'+k,yes?'Prévisions · '+clock()+(r.fusion?' · SnowFusion':''):'Données indisponibles');
  $('vdDot-'+k).className='vd-status-dot '+(yes?'ok':'fail');
