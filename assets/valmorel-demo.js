@@ -102,7 +102,7 @@ root.innerHTML=[
  '</header>',
  '<section class="vd-summary" aria-label="Limite pluie-neige, isotherme et risque d’avalanche">',
  '',
- '<a class="vd-avalanche" id="vdAvalancheCard" data-risk="unknown" href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche" target="_blank" rel="noopener" aria-label="Risque d’avalanche du massif de la Vanoise : bulletin Météo-France"><span class="vd-summary-label">RISQUE MAX. D’AVALANCHE</span><div class="vd-avalanche-main"><strong id="vdAvalanche">—</strong><span id="vdAvalancheLabel">Bulletin ↗</span></div></a>',
+ '<a class="vd-avalanche" id="vdAvalancheCard" data-risk="unknown" href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche" target="_blank" rel="noopener" aria-label="Risque d’avalanche du massif de la Vanoise : bulletin Météo-France"><span class="vd-summary-label">RISQUE AVALANCHE MAX</span><div class="vd-avalanche-main"><strong id="vdAvalanche">—</strong><span id="vdAvalancheLabel">Bulletin ↗</span></div></a>',
  '<div class="vd-summary-item"><span class="vd-summary-label">LIMITE PLUIE-NEIGE</span><strong id="vdLpn">—</strong></div>',
  '<div class="vd-summary-item"><span class="vd-summary-label">ISOTHERME 0 °C</span><strong id="vdZero">—</strong></div>',
  '<div class="vd-summary-item"><span class="vd-summary-label">LPN DEMAIN</span><strong id="vdLpnTomorrow">—</strong></div>',
