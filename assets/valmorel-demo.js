@@ -5,12 +5,6 @@ const SECTORS=[
  {id:'planchamp',name:'PLANCHAMP',altitude:1920,lat:45.449344,lon:6.424188},
  {id:'mottet',name:'COL DU MOTTET',altitude:2400,lat:45.446,lon:6.456}
 ];
-const LIFTS=[
- {name:'TC Planchamp',aliases:['TC Planchamp','Planchamp']},
- {name:'TS Biollène',aliases:['TS Biollène','Biollène']},
- {name:'TS Roset',aliases:['TS Roset','Roset']},
- {name:'TS Madeleine',aliases:['TS Madeleine','Madeleine']}
-];
 const LOGO_URL='https://skipass.valmorel.com/media/image/valmorelb2c/cms/media/Logoth%C3%A8que/logo-valmorel-signature-moyen-format.png';
 const $=id=>document.getElementById(id);
 const n=x=>x===undefined||x===null||x===''||!Number.isFinite(Number(x))?null:Number(x);
@@ -86,14 +80,14 @@ function sectorHTML(s){
   '<header class="vd-sector-head"><h2>'+s.name+'</h2><span class="vd-alt">'+fmt(s.altitude)+' m</span></header>',
   '<div class="vd-conditions"><div class="vd-temperature"><span class="vd-key">TEMPÉRATURE</span><strong class="vd-big" id="vdTemp-'+k+'">—</strong></div>',
   '<div class="vd-feels"><span class="vd-key">RESSENTI</span><strong id="vdFeels-'+k+'">—</strong></div></div>',
-  '<div class="vd-snow-row"><div><span class="vd-key">❄ NEIGE AU SOL</span><small class="vd-snow-source" id="vdSnowSource-'+k+'"></small><span class="vd-snow-quality" id="vdPiste-'+k+'"></span></div><strong id="vdSnow-'+k+'">—</strong></div>',
+  '<div class="vd-snow-row"><div><span class="vd-key">❄ NEIGE AU SOL</span><small class="vd-snow-source" id="vdSnowSource-'+k+'"></small><span class="vd-snow-quality" id="vdPiste-'+k+'"></span><small class="vd-snow-source" id="vdLastSnow-'+k+'"></small></div><strong id="vdSnow-'+k+'">—</strong></div>',
   '<div class="vd-now"><span class="vd-key">MAINTENANT</span><span class="vd-weather-icon" id="vdNowIcon-'+k+'"></span><strong id="vdWeather-'+k+'">—</strong></div>',
   '<div class="vd-weather">'+['Today','Tomorrow'].map((day,i)=>'<div class="vd-forecast"><span class="vd-key">'+(i?'DEMAIN':'AUJOURD’HUI')+'</span><div class="vd-forecast-line"><span class="vd-weather-icon" id="vd'+day+'Icon-'+k+'"></span><strong id="vd'+day+'-'+k+'">—</strong></div><strong class="vd-fresh" id="vd'+day+'Snow-'+k+'">—</strong><small class="vd-snow-window" id="vd'+day+'Window-'+k+'">—</small></div>').join('')+'</div>',
   '<div class="vd-wind"><div><span class="vd-key">VENT</span><strong id="vdWind-'+k+'">—</strong></div>',
   '<div><span class="vd-key">RAFALES</span><strong id="vdGust-'+k+'">—</strong></div></div>',
   '<div class="vd-bottom"><div class="vd-direction"><div class="vd-compass" aria-hidden="true"><div class="vd-needle" id="vdCompass-'+k+'"></div></div>',
   '<div><span class="vd-key">DIRECTION</span><strong class="vd-direction-value" id="vdDir-'+k+'">—</strong></div></div>',
-  '<div class="vd-precip"><span class="vd-key">PRÉCIP. 6 H</span><strong id="vdPrecip-'+k+'">—</strong></div></div>',
+  '<div class="vd-precip"><span class="vd-key">NEIGE FRAÎCHE 24 H</span><strong id="vdPrecip-'+k+'">—</strong></div></div>',
   '<div class="vd-status" aria-live="polite"><span class="vd-status-dot" id="vdDot-'+k+'"></span><span id="vdState-'+k+'">Actualisation…</span></div>',
   '</article>'
  ].join('');
@@ -110,13 +104,14 @@ root.innerHTML=[
  '',
  '<div class="vd-summary-item"><span class="vd-summary-label">LIMITE PLUIE-NEIGE</span><strong id="vdLpn">—</strong></div>',
  '<div class="vd-summary-item"><span class="vd-summary-label">ISOTHERME 0 °C</span><strong id="vdZero">—</strong></div>',
+ '<div class="vd-summary-item"><span class="vd-summary-label">LPN DEMAIN</span><strong id="vdLpnTomorrow">—</strong></div>',
  '</section>',
  '<main class="vd-main">',SECTORS.map(sectorHTML).join(''),'</main>',
- '<section class="vd-lifts" aria-label="Temps d’attente remontées mécaniques">',
- '<div class="vd-lifts-title"><strong>ATTENTE AUX REMONTÉES</strong><span id="vdLiftsStatus" aria-live="polite"></span></div>',
- '<div class="vd-lifts-grid">',
- LIFTS.map((lift,i)=>'<div class="vd-lift" id="vdLift-'+i+'"><span class="vd-lift-name">'+lift.name+'</span><strong id="vdLiftValue-'+i+'">—</strong></div>').join(''),
- '</div></section>',
+ '<section class="vd-domain" aria-label="Informations du domaine et bulletin avalanche">',
+ '<a class="vd-domain-cell" href="https://www.valmorel.com/pistes-et-remontees-mecaniques/" target="_blank" rel="noopener"><span class="vd-key">DOMAINE SKIABLE</span><strong id="vdDomain">—</strong><small id="vdDomainNote"></small></a>',
+ '<a class="vd-domain-cell" href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener"><span class="vd-key">AVALANCHES · VANOISE</span><strong id="vdAvalanche">Bulletin officiel ↗</strong><small id="vdAvalancheNote">Météo-France</small></a>',
+ '<div class="vd-domain-cell vd-update"><span class="vd-key">MISE À JOUR MÉTÉO</span><strong id="vdUpdated">—</strong><small>Open-Meteo</small></div>',
+ '</section>',
  '<footer class="vd-footer"><span id="vdSource">≈ estimation · Prévisions Open-Meteo</span>',
  '<span>Démo non officielle</span></footer>'
 ].join('');
@@ -126,9 +121,28 @@ $('vdLogo').onerror=()=>{
  root.querySelector('.vd-logo-fallback').style.display='block';
 };
 let active=true,revision=0,controller=null,lastWeatherAt=0,records=new Map();
+const SEASON={start:'2026-12-18',end:'2027-04-10'};
+// Date annoncée par le domaine, pas un état des remontées en temps réel.
+function updateDomain(){
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ if(day<SEASON.start&&day>='2026-11-01'){
+  put('vdDomain','Ouverture le 18 déc.');put('vdDomainNote','Saison 2026–2027 · date annoncée');
+ }else{
+  put('vdDomain','Pistes & remontées ↗');put('vdDomainNote','État en direct sur le site officiel');
+ }
+ // Copie datée du BERA Météo-France Vanoise : ne jamais réutiliser après expiration.
+ const from=Date.parse('2026-12-08T16:00:00+01:00'),until=Date.parse('2026-12-09T18:00:00+01:00');
+ if(Date.now()>=from&&Date.now()<until){
+  put('vdAvalanche','2/5 · Limité');put('vdAvalancheNote','Au-dessus de 2 200 m · 1/5 plus bas · valable 09/12 18 h');
+  $('vdAvalanche').closest('a').href='https://bulletin-avalanche.fr/massifs/vanoise';
+ }else{
+  put('vdAvalanche','Bulletin officiel ↗');put('vdAvalancheNote','Météo-France · consulter avant toute sortie hors-piste');
+  $('vdAvalanche').closest('a').href='https://bulletin-avalanche.fr/massifs/vanoise';
+ }
+}
 function put(id,value){$(id).textContent=value}
 function tick(){
- put('vdClock',clock());put('vdDate',date());
+ put('vdClock',clock());put('vdDate',date());updateDomain();
 }
 async function loadProfile(rev,signal){
  try{
@@ -136,9 +150,11 @@ async function loadProfile(rev,signal){
   if(rev!==revision)return;
   put('vdLpn',result.lpn===null?'—':'≈ '+unit(result.lpn,'m'));
   put('vdZero',result.iso0===null?'—':'≈ '+unit(result.iso0,'m'));
+  const range=result.tomorrowRange;
+  put('vdLpnTomorrow',range?(range[0]===range[1]?'≈ '+unit(range[0],'m'):fmt(range[0])+'–'+unit(range[1],'m')):'—');
  }catch(e){
   if(rev!==revision||e.name==='AbortError')return;
-  put('vdLpn','—');put('vdZero','—');
+  put('vdLpn','—');put('vdZero','—');put('vdLpnTomorrow','—');
   console.warn('Profil météo indisponible',e);
  }
 }
@@ -220,12 +236,14 @@ function applyReading(s,r){
 function extract(doc){
  const i=hourIndex(doc),h=doc.hourly,c=doc.current||{};
  const v=key=>n(c[key])??n(h[key]?.[i]);
- const snow=n(h.snow_depth?.[i]),rain=h.precipitation?.slice(i+1,i+7)||[];
+ const snow=n(h.snow_depth?.[i]),previous=i>=23?h.snowfall?.slice(i-23,i+1)||[]:[];
+ const recent=i>=0?h.time.slice(0,i+1).map((t,j)=>({t,snow:n(h.snowfall?.[j])})).filter(x=>x.snow!==null&&x.snow>=0.1).at(-1):null;
  return{
   temperature:v('temperature_2m'),feels:v('apparent_temperature'),
   wind:v('wind_speed_10m'),gust:v('wind_gusts_10m'),direction:v('wind_direction_10m'),
   weather:v('weather_code'),days:[daySnow(doc,0),daySnow(doc,1)],snow:snow===null?null:Math.max(0,Math.round(snow*1000)/10),snowSource:'Modèle Open-Meteo',
-  precip6:rain.length===6&&rain.every(x=>n(x)!==null)?rain.reduce((a,b)=>a+Number(b),0):null,
+  fresh24:previous.length===24&&previous.every(x=>n(x)!==null)?previous.reduce((a,b)=>a+Number(b),0):null,
+  latestSnow:recent?.t?.slice(0,10)||null,
   fusion:false
  };
 }
@@ -239,13 +257,14 @@ function render(s,r){
  put('vdWind-'+k,yes?unit(r.wind,'km/h'):'—');
  put('vdGust-'+k,yes?unit(r.gust,'km/h'):'—');
  put('vdDir-'+k,yes?windName(r.direction):'—');
- put('vdPrecip-'+k,yes?unit(r.precip6,'mm',1):'—');
+ put('vdPrecip-'+k,yes&&r.fresh24!==null?'≈ '+unit(r.fresh24,'cm',r.fresh24>0&&r.fresh24<1?1:0):'—');
+ put('vdLastSnow-'+k,yes&&r.latestSnow?'Dernière neige estimée : '+r.latestSnow.slice(8,10)+'/'+r.latestSnow.slice(5,7):'');
  put('vdWeather-'+k,yes?weatherLabel(r.weather):'—');
  $('vdNowIcon-'+k).innerHTML=weatherSvg(yes?r.weather:null);
  ['Today','Tomorrow'].forEach((day,i)=>{
   const d=r?.days?.[i];const snowy=d?.total>0;
   put('vd'+day+'-'+k,d?(snowy?'NEIGE':d.rain>=0.2?'PLUIE':weatherLabel(d.code)):'—');
-  $('vd'+day+'Icon-'+k).innerHTML=weatherSvg(d?(snowy?73:d.code):null);
+  $('vd'+day+'Icon-'+k).innerHTML=weatherSvg(d?(snowy?73:d.rain>=0.2?61:d.code):null);
   put('vd'+day+'Snow-'+k,d?.total!=null?unit(d.total,'cm',d.total>0&&d.total<1?1:0):'—');
   put('vd'+day+'Window-'+k,d?.window||'—');
  });
@@ -262,7 +281,7 @@ async function fetchForecast(s,signal){
   current:'temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code',
   hourly:'temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,precipitation,snowfall,snow_depth,rain,shortwave_radiation',
   daily:'sunrise,sunset,temperature_2m_max,temperature_2m_min,precipitation_sum,rain_sum,snowfall_sum,weather_code',
-  past_days:'2',forecast_days:'3'
+  past_days:'7',forecast_days:'3'
  });
  const res=await fetch('https://api.open-meteo.com/v1/forecast?'+q.toString(),{signal});
  if(!res.ok)throw new Error('Prévision météo '+s.id+' : HTTP '+res.status);
@@ -287,7 +306,8 @@ async function loadWeather(){
   }
  });
  const count=settled.filter(item=>item.status==='fulfilled').length;
- put('vdSource','≈ estimation · Prévisions Open-Meteo');
+ put('vdUpdated',count?clock()+(count<3?' · '+count+'/3':''):'—');
+ put('vdSource','≈ estimation · Prévisions Open-Meteo · BERA Météo-France');
  void enrichSnow(settled,rev);
  void enrichObservation(rev);
 }
@@ -311,44 +331,11 @@ async function enrichSnow(settled,rev){
     r.snow=Math.round(depth*10)/10;r.snowSource='Estimation SnowFusion';r.fusion=true;render(s,r);
    }
   });
-  put('vdSource','≈ estimation · Prévisions Open-Meteo');
+  put('vdSource','≈ estimation · Prévisions Open-Meteo · BERA Météo-France');
  }catch(err){console.warn('Neige SnowFusion indisponible',err);}
 }
 function normalize(s){
  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
-}
-function clearLifts(message){
- LIFTS.forEach((lift,i)=>{put('vdLiftValue-'+i,'—');$('vdLift-'+i).classList.remove('available');});
- put('vdLiftsStatus',message==='Flux officiel non connecté'?'':message);
-}
-function setLifts(data){
- const updated=Date.parse(data?.updated_at||'');
- if(!Number.isFinite(updated)||updated>Date.now()+60000||Date.now()-updated>900000)throw new Error('Remontées : données périmées');
- if(!Array.isArray(data.lifts))throw new Error('Remontées : format invalide');
- clearLifts('Dernière mise à jour '+new Date(updated).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
- let count=0;
- for(const entry of data.lifts){
-  const i=LIFTS.findIndex(lift=>lift.aliases.some(name=>normalize(name)===normalize(entry?.name)));
-  const wait=n(entry?.wait_minutes);
-  if(i<0||wait===null||wait<0||wait>120)continue;
-  put('vdLiftValue-'+i,Math.round(wait)+' min');$('vdLift-'+i).classList.add('available');count++;
- }
- if(!count)clearLifts('Aucun temps disponible');
-}
-async function loadLifts(){
- // Aucun temps d’attente fictif : seul un endpoint officiel autorisé est accepté.
- const endpoint=window.VALMOREL_LIFTS_ENDPOINT;
- if(!endpoint){clearLifts('Flux officiel non connecté');return;}
- try{
-  const url=new URL(endpoint,location.href);
-  if(url.protocol!=='https:')throw new Error('HTTPS requis');
-  const res=await fetch(url,{cache:'no-store'});
-  if(!res.ok)throw new Error('HTTP '+res.status);
-  if(active)setLifts(await res.json());
- }catch(err){
-  if(active)clearLifts('Temps d’attente indisponibles');
-  console.warn('Remontées non disponibles',err);
- }
 }
 // Pistes : intégration future d'un flux autorisé du service des pistes.
 // Format : {updated_at, conditions:[{sector:'station'|'planchamp'|'mottet', quality:'damee'|'poudreuse'|...}]}
@@ -382,7 +369,6 @@ async function loadPisteConditions(){
  }
 }
 tick();
-void loadWeather();void loadLifts();void loadPisteConditions();
+void loadWeather();void loadPisteConditions();
 setInterval(()=>{if(active){tick();if(Date.now()-lastWeatherAt>10*60000)void loadWeather();}},30000);
-setInterval(()=>{if(active)void loadLifts();},120000);
 setInterval(()=>{if(active)void loadPisteConditions();},15*60000);
