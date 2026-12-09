@@ -157,5 +157,10 @@ export async function fetchMountainProfile(signal){
  if(index<0)throw Error('Heure du profil indisponible');
  const result=estimateLpn(docs,index,true);
  if(!result)throw Error('Profil météo insuffisant');
- return {lpn:result.level,iso0:Number.isFinite(result.iso0)?Math.round(result.iso0/50)*50:null};
+ const today=now.slice(0,10);
+ const tomorrow=new Date(Date.parse(today+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+ const hours=base.hourly.time.map((t,i)=>({t,i})).filter(x=>x.t.startsWith(tomorrow));
+ const levels=hours.map(x=>estimateLpn(docs,x.i,false)?.level).filter(Number.isFinite);
+ const tomorrowRange=levels.length>=18?[Math.min(...levels),Math.max(...levels)]:null;
+ return {lpn:result.level,iso0:Number.isFinite(result.iso0)?Math.round(result.iso0/50)*50:null,tomorrowRange};
 }
