@@ -1,4 +1,4 @@
-import { fetchMountainProfile } from './mountain-profile.js';
+import { fetchMountainProfile } from './mountain-profile.js?v=7';
 // Valmorel : prototype indépendant de signalétique, sans affiliation officielle.
 const SECTORS=[
  {id:'station',name:'VALMOREL',altitude:1400,lat:45.461639,lon:6.443518},
@@ -102,10 +102,10 @@ root.innerHTML=[
  '</header>',
  '<section class="vd-summary" aria-label="Limite pluie-neige, isotherme et risque d’avalanche">',
  '',
+ '<a class="vd-avalanche" id="vdAvalancheCard" data-risk="unknown" href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche" target="_blank" rel="noopener" aria-label="Risque d’avalanche du massif de la Vanoise : bulletin Météo-France"><span class="vd-summary-label">RISQUE MAX. D’AVALANCHE</span><div class="vd-avalanche-main"><strong id="vdAvalanche">—</strong><span id="vdAvalancheLabel">Bulletin ↗</span></div></a>',
  '<div class="vd-summary-item"><span class="vd-summary-label">LIMITE PLUIE-NEIGE</span><strong id="vdLpn">—</strong></div>',
  '<div class="vd-summary-item"><span class="vd-summary-label">ISOTHERME 0 °C</span><strong id="vdZero">—</strong></div>',
  '<div class="vd-summary-item"><span class="vd-summary-label">LPN DEMAIN</span><strong id="vdLpnTomorrow">—</strong></div>',
- '<a class="vd-avalanche" id="vdAvalancheCard" data-risk="unknown" href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche" target="_blank" rel="noopener" aria-label="Risque d’avalanche du massif de la Vanoise : bulletin Météo-France"><span class="vd-summary-label">RISQUE D’AVALANCHE</span><div class="vd-avalanche-main"><strong id="vdAvalanche">—</strong><span id="vdAvalancheLabel">Bulletin ↗</span></div><small id="vdAvalancheNote">Vanoise · Météo-France</small><span class="vd-avalanche-validity" id="vdAvalancheValidity"></span></a>',
  '</section>',
  '<main class="vd-main">',SECTORS.map(sectorHTML).join(''),'</main>',
  '<section class="vd-domain" aria-label="Informations du domaine et actualisation météo">',
@@ -152,12 +152,12 @@ function updateAvalanche(){
  card.href=valid?b.url:'https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche';
  if(valid){
   put('vdAvalanche',b.level+'/5');put('vdAvalancheLabel',RISK_LABELS[b.level]);
-  put('vdAvalancheNote',b.lowerLevel&&b.threshold?'Au-dessus de '+fmt(b.threshold)+' m · '+b.lowerLevel+'/5 plus bas':'Massif de la Vanoise');
-  put('vdAvalancheValidity','BERA Vanoise · 09/12, 18 h ↗');
-  card.setAttribute('aria-label','Risque d’avalanche '+b.level+' sur 5, '+RISK_LABELS[b.level]+'. Bulletin Vanoise. '+$('vdAvalancheNote').textContent+'. Consulter le bulletin complet.');
+  const detail='Vanoise · '+(b.lowerLevel&&b.threshold?'Au-dessus de '+fmt(b.threshold)+' m · '+b.lowerLevel+'/5 plus bas · ':'')+'Consulter le bulletin complet';
+  card.title=detail;
+  card.setAttribute('aria-label','Risque maximal d’avalanche '+b.level+' sur 5, '+RISK_LABELS[b.level]+'. '+detail);
  }else{
   put('vdAvalanche','—');put('vdAvalancheLabel','Bulletin ↗');
-  put('vdAvalancheNote','Indice non actualisé');put('vdAvalancheValidity','Vanoise · Météo-France');
+  card.title='Indice non actualisé · Consulter le bulletin Météo-France';
   card.setAttribute('aria-label','Risque d’avalanche non actualisé. Consulter le bulletin Météo-France.');
  }
 }
