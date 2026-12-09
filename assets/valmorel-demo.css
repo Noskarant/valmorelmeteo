@@ -313,3 +313,39 @@
  #valmorelDemo .vd-domain-cell strong{font-size:24px}
  #valmorelDemo .vd-domain-cell small{font-size:12px}
 }
+
+/* Risque avalanche : échelle européenne, signalétique française.
+   Couleur + indice + libellé, jamais la couleur seule. */
+#valmorelDemo .vd-summary{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.35fr)}
+#valmorelDemo .vd-summary-item{padding-inline:clamp(8px,1.35vw,22px)}
+#valmorelDemo .vd-summary-item strong{font-size:clamp(24px,min(2.8vw,6.1vh),54px)}
+#valmorelDemo .vd-summary-label{font-size:clamp(10px,1.06vw,18px)}
+#valmorelDemo .vd-avalanche{
+ display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+ gap:3px;padding:4px clamp(8px,1.15vw,19px);min-width:0;
+ background:#dce1e5;color:#20262c;text-decoration:none;
+ border-left:3px solid #fff;line-height:1.04;overflow:hidden;
+}
+#valmorelDemo .vd-avalanche[data-risk="1"]{background:#a7d95b;color:#192316}
+#valmorelDemo .vd-avalanche[data-risk="2"]{background:#ffe235;color:#191919}
+#valmorelDemo .vd-avalanche[data-risk="3"]{background:#ff922b;color:#191919}
+#valmorelDemo .vd-avalanche[data-risk="4"]{background:#e2262e;color:#fff}
+#valmorelDemo .vd-avalanche[data-risk="5"]{background:#aa1520;color:#fff;box-shadow:inset 0 -7px 0 #111}
+#valmorelDemo .vd-avalanche[data-risk="5"]::after{content:"";height:7px;align-self:stretch;background:repeating-conic-gradient(#111 0% 25%,#e2262e 0% 50%) 0 0/14px 14px;flex:none}
+#valmorelDemo .vd-avalanche-main{display:flex;align-items:baseline;gap:9px;white-space:nowrap;max-width:100%}
+#valmorelDemo .vd-avalanche-main strong{font-size:clamp(28px,min(3.05vw,6.4vh),56px);line-height:.98;letter-spacing:-.025em;font-weight:900}
+#valmorelDemo #vdAvalancheLabel{font-size:clamp(12px,1.5vw,24px);font-weight:900}
+#valmorelDemo .vd-avalanche small,#valmorelDemo .vd-avalanche-validity{display:block;font-size:clamp(9px,.8vw,13px);line-height:1.08;font-weight:700}
+#valmorelDemo .vd-avalanche:focus-visible{outline:3px solid #111;outline-offset:-4px}
+#valmorelDemo .vd-domain{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){
+ #valmorelDemo .vd-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #valmorelDemo .vd-summary-item{min-height:77px;padding:9px 10px}
+ #valmorelDemo .vd-summary-item strong{font-size:clamp(23px,5vw,42px)}
+ #valmorelDemo .vd-avalanche{min-height:92px;padding:8px 10px;gap:4px}
+ #valmorelDemo .vd-summary-label{font-size:clamp(10px,2vw,16px)}
+ #valmorelDemo .vd-avalanche-main strong{font-size:clamp(30px,6vw,48px)}
+ #valmorelDemo #vdAvalancheLabel{font-size:clamp(11px,2.7vw,20px)}
+ #valmorelDemo .vd-avalanche small,#valmorelDemo .vd-avalanche-validity{font-size:10px}
+ #valmorelDemo .vd-domain{grid-template-columns:1fr}
+}
