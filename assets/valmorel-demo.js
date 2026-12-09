@@ -103,7 +103,7 @@ root.innerHTML=[
  '<header class="vd-top">',
  '<div class="vd-logo"><img id="vdLogo" src="'+LOGO_URL+'" alt="Logo officiel Valmorel Le Grand Domaine">',
  '<span class="vd-logo-fallback">VALMOREL</span></div>',
- '<div class="vd-title">MÉTÉO & ENNEIGEMENT</div>',
+ '<a class="vd-news" id="vdNews" href="https://www.valmorel.com/les-50-ans-de-valmorel/" target="_blank" rel="noopener" aria-label="Actualités et événements de Valmorel"><span class="vd-news-label">ACTUALITÉS</span><div class="vd-news-viewport"><div class="vd-news-track" id="vdNewsTrack"></div></div></a>',
  '<div class="vd-clock"><span id="vdDate">—</span><strong id="vdClock">—</strong></div>',
  '</header>',
  '<section class="vd-summary" aria-label="Limite pluie-neige, isotherme et risque d’avalanche">',
@@ -158,7 +158,32 @@ function updateAvalanche(){
  }
 }
 function put(id,value){$(id).textContent=value}
+// Actualités vérifiées sur les pages officielles de la station.
+const NEWS=[
+ {text:'22 décembre · Valmorel fête ses 50 ans ! Dès 17h30, rendez-vous au bas de Planchamp : descente aux flambeaux, spectacle de ski et feu d’artifice.',until:'2026-12-23T00:00:00+01:00',url:'https://www.valmorel.com/les-50-ans-de-valmorel/'},
+ {text:'18 décembre · Ouverture de la saison de ski 2026–2027.',until:'2026-12-19T00:00:00+01:00',url:'https://skipass.valmorel.com/fr/le-grand-domaine'}
+];
+let newsSignature='';
+function updateNews(){
+ const items=NEWS.filter(x=>Date.now()<Date.parse(x.until));
+ const list=items.length?items:[{text:'Retrouvez les animations et événements de Valmorel.',url:'https://www.valmorel.com/'}];
+ const signature=list.map(x=>x.text).join('|');if(signature===newsSignature)return;newsSignature=signature;
+ const track=$('vdNewsTrack'),link=$('vdNews');
+ link.href=list[0].url;
+ track.replaceChildren();
+ for(let i=0;i<2;i++){
+  const group=document.createElement('span');group.className='vd-news-group';
+  if(i)group.setAttribute('aria-hidden','true');
+  list.forEach(item=>{const line=document.createElement('span');line.textContent=item.text;group.append(line);});
+  track.append(group);
+ }
+ requestAnimationFrame(()=>{
+  const distance=track.firstElementChild?.getBoundingClientRect().width||1000;
+  track.style.setProperty('--news-duration',Math.max(18,distance/75)+'s');
+ });
+}
 function tick(){
+ updateNews();
  put('vdClock',clock());put('vdDate',date());updateAvalanche();
 }
 async function loadProfile(rev,signal){
