@@ -100,16 +100,16 @@ root.innerHTML=[
  '<div class="vd-title">MÉTÉO & ENNEIGEMENT</div>',
  '<div class="vd-clock"><span id="vdDate">—</span><strong id="vdClock">—</strong></div>',
  '</header>',
- '<section class="vd-summary" aria-label="Limite pluie-neige et isotherme">',
+ '<section class="vd-summary" aria-label="Limite pluie-neige, isotherme et risque d’avalanche">',
  '',
  '<div class="vd-summary-item"><span class="vd-summary-label">LIMITE PLUIE-NEIGE</span><strong id="vdLpn">—</strong></div>',
  '<div class="vd-summary-item"><span class="vd-summary-label">ISOTHERME 0 °C</span><strong id="vdZero">—</strong></div>',
  '<div class="vd-summary-item"><span class="vd-summary-label">LPN DEMAIN</span><strong id="vdLpnTomorrow">—</strong></div>',
+ '<a class="vd-avalanche" id="vdAvalancheCard" data-risk="unknown" href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche" target="_blank" rel="noopener" aria-label="Risque d’avalanche du massif de la Vanoise : bulletin Météo-France"><span class="vd-summary-label">RISQUE D’AVALANCHE</span><div class="vd-avalanche-main"><strong id="vdAvalanche">—</strong><span id="vdAvalancheLabel">Bulletin ↗</span></div><small id="vdAvalancheNote">Vanoise · Météo-France</small><span class="vd-avalanche-validity" id="vdAvalancheValidity"></span></a>',
  '</section>',
  '<main class="vd-main">',SECTORS.map(sectorHTML).join(''),'</main>',
- '<section class="vd-domain" aria-label="Informations du domaine et bulletin avalanche">',
+ '<section class="vd-domain" aria-label="Informations du domaine et actualisation météo">',
  '<a class="vd-domain-cell" href="https://www.valmorel.com/pistes-et-remontees-mecaniques/" target="_blank" rel="noopener"><span class="vd-key">DOMAINE SKIABLE</span><strong id="vdDomain">—</strong><small id="vdDomainNote"></small></a>',
- '<a class="vd-domain-cell" href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener"><span class="vd-key">AVALANCHES · VANOISE</span><strong id="vdAvalanche">Bulletin officiel ↗</strong><small id="vdAvalancheNote">Météo-France</small></a>',
  '<div class="vd-domain-cell vd-update"><span class="vd-key">MISE À JOUR MÉTÉO</span><strong id="vdUpdated">—</strong><small>Open-Meteo</small></div>',
  '</section>',
  '<footer class="vd-footer"><span id="vdSource">≈ estimation · Prévisions Open-Meteo</span>',
@@ -130,14 +130,35 @@ function updateDomain(){
  }else{
   put('vdDomain','Pistes & remontées ↗');put('vdDomainNote','État en direct sur le site officiel');
  }
- // Copie datée du BERA Météo-France Vanoise : ne jamais réutiliser après expiration.
- const from=Date.parse('2026-12-08T16:00:00+01:00'),until=Date.parse('2026-12-09T18:00:00+01:00');
- if(Date.now()>=from&&Date.now()<until){
-  put('vdAvalanche','2/5 · Limité');put('vdAvalancheNote','Au-dessus de 2 200 m · 1/5 plus bas · valable 09/12 18 h');
-  $('vdAvalanche').closest('a').href='https://bulletin-avalanche.fr/massifs/vanoise';
+ // Bulletin daté de la Vanoise (Météo-France, reproduit par bulletin-avalanche.fr).
+ updateAvalanche();
+
+}
+// Ne jamais déduire un indice d’avalanche de la météo ou des hauteurs de neige.
+const RISK_LABELS={1:'FAIBLE',2:'LIMITÉ',3:'MARQUÉ',4:'FORT',5:'TRÈS FORT'};
+const AVALANCHE_BULLETIN={
+ massif:'Vanoise',level:2,lowerLevel:1,threshold:2200,
+ issued:'2026-12-08T16:00:00+01:00',validUntil:'2026-12-09T18:00:00+01:00',
+ url:'https://bulletin-avalanche.fr/massifs/vanoise'
+};
+function validAvalanche(b,now=Date.now()){
+ return b?.massif==='Vanoise'&&Number.isInteger(b.level)&&b.level>=1&&b.level<=5&&
+ Number.isFinite(Date.parse(b.issued))&&Number.isFinite(Date.parse(b.validUntil))&&
+ now>=Date.parse(b.issued)&&now<Date.parse(b.validUntil);
+}
+function updateAvalanche(){
+ const b=AVALANCHE_BULLETIN,card=$('vdAvalancheCard'),valid=validAvalanche(b);
+ card.dataset.risk=valid?String(b.level):'unknown';
+ card.href=valid?b.url:'https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche';
+ if(valid){
+  put('vdAvalanche',b.level+'/5');put('vdAvalancheLabel',RISK_LABELS[b.level]);
+  put('vdAvalancheNote',b.lowerLevel&&b.threshold?'Au-dessus de '+fmt(b.threshold)+' m · '+b.lowerLevel+'/5 plus bas':'Massif de la Vanoise');
+  put('vdAvalancheValidity','BERA Vanoise · 09/12, 18 h ↗');
+  card.setAttribute('aria-label','Risque d’avalanche '+b.level+' sur 5, '+RISK_LABELS[b.level]+'. Bulletin Vanoise. '+$('vdAvalancheNote').textContent+'. Consulter le bulletin complet.');
  }else{
-  put('vdAvalanche','Bulletin officiel ↗');put('vdAvalancheNote','Météo-France · consulter avant toute sortie hors-piste');
-  $('vdAvalanche').closest('a').href='https://bulletin-avalanche.fr/massifs/vanoise';
+  put('vdAvalanche','—');put('vdAvalancheLabel','Bulletin ↗');
+  put('vdAvalancheNote','Indice non actualisé');put('vdAvalancheValidity','Vanoise · Météo-France');
+  card.setAttribute('aria-label','Risque d’avalanche non actualisé. Consulter le bulletin Météo-France.');
  }
 }
 function put(id,value){$(id).textContent=value}
